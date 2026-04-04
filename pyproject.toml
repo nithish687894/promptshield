@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "promptshield"
+version = "1.0.0"
+description = "🛡️ AI Prompt Injection Security Scanner — Test LLM-powered apps for prompt injection vulnerabilities"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [
+    {name = "Nithishkumar S", email = "nithish687894@gmail.com"},
+]
+keywords = [
+    "ai", "llm", "prompt-injection", "security", "scanner",
+    "red-team", "pentesting", "chatbot", "openai", "anthropic",
+    "jailbreak", "ai-safety", "devsecops",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Information Technology",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/nithish687894/promptshield"
+Repository = "https://github.com/nithish687894/promptshield"
+Issues = "https://github.com/nithish687894/promptshield/issues"
+
+[project.scripts]
+promptshield = "promptshield.cli:main"
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0", "pytest-cov>=4.0", "ruff>=0.1.0"]
+
+[tool.setuptools.packages.find]
+include = ["promptshield*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v --tb=short"
