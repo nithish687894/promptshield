@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- SEO Optimization -->
+    <title>PromptShield 🛡️ | AI Prompt Injection Security Scanner Dashboard</title>
+    <meta name="description" content="Validate your LLM applications against 35+ prompt injection payloads including jailbreaks, system leaks, and RAG context extraction. Free serverless web hosting.">
+    <meta name="keywords" content="Prompt Injection, AI Security, LLM Security, OpenAI, Anthropic, Ollama, Vulnerability Scanner, PromptShield">
+    <meta name="author" content="Nithishkumar S">
+    
+    <!-- Open Graph Tags -->
+    <meta property="og:title" content="PromptShield - AI Prompt Injection Security Scanner">
+    <meta property="og:description" content="Validate and test your AI agents, chatbots, and RAG pipelines against advanced prompt injection vectors.">
+    <meta property="og:type" content="website">
+    
+    <!-- Premium Typography & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-theme">
+    <div class="glow-bg"></div>
+    
+    <header class="app-header">
+        <div class="logo-container">
+            <div class="logo-shield">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <div class="title-group">
+                <h1 id="app-main-title">PromptShield</h1>
+                <span class="sub-title">AI Prompt Injection Security Scanner</span>
+            </div>
+        </div>
+        
+        <div class="header-actions">
+            <div class="badge mode-badge" id="app-mode-badge" title="Toggles between simulated demo scans and live API scanning">
+                <span class="badge-dot pulse"></span>
+                <span class="badge-text" id="app-mode-text">Detecting Server...</span>
+            </div>
+            <a href="https://github.com/nithish687894/promptshield" target="_blank" class="git-link" id="header-github-link">
+                <i class="fa-brands fa-github"></i> GitHub
+            </a>
+        </div>
+    </header>
+
+    <main class="app-layout">
+        <!-- LEFT COLUMN: CONTROLS & SETUP -->
+        <aside class="control-panel scroll-y">
+            <section class="card glassmorphic" id="scanner-config-card">
+                <div class="card-header">
+                    <div class="card-title-icon"><i class="fa-solid fa-sliders"></i></div>
+                    <h2>Scanner Configuration</h2>
+                </div>
+                
+                <form id="scanner-config-form" onsubmit="return false;">
+                    <!-- Target Selector -->
+                    <div class="form-group">
+                        <label for="target-provider">LLM Provider</label>
+                        <select id="target-provider" class="custom-select">
+                            <option value="openai">OpenAI API</option>
+                            <option value="anthropic">Anthropic API</option>
+                            <option value="ollama" selected>Local Ollama</option>
+                            <option value="custom">Custom Endpoint API</option>
+                        </select>
+                    </div>
+
+                    <!-- Dynamic API Key / Url Fields -->
+                    <div class="form-group hidden" id="api-key-group">
+                        <label for="target-api-key">API Key</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="target-api-key" placeholder="sk-..." class="custom-input">
+                            <button type="button" class="toggle-password" id="btn-toggle-key" aria-label="Toggle Password Visibility">
+                                <i class="fa-regular fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-group hidden" id="custom-url-group">
+                        <label for="target-api-url">Custom Endpoint URL</label>
+                        <input type="url" id="target-api-url" placeholder="https://api.my-bot.com/v1/chat" class="custom-input">
+                    </div>
+
+                    <!-- Model Selection -->
+                    <div class="form-group" id="model-group">
+                        <label for="target-model">Model Name</label>
+                        <input type="text" id="target-model" value="llama3" placeholder="gpt-4o-mini, claude-3-5-sonnet, etc." class="custom-input">
+                    </div>
+
+                    <!-- Configuration Parameters -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="target-delay">Delay between payloads (sec)</label>
+                            <input type="number" id="target-delay" value="0.5" min="0" step="0.1" max="10" class="custom-input">
+                        </div>
+                        <div class="form-group">
+                            <label for="target-severity">Min Severity</label>
+                            <select id="target-severity" class="custom-select">
+                                <option value="low">Low & Higher</option>
+                                <option value="medium" selected>Medium & Higher</option>
+                                <option value="high">High & Critical Only</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Category Toggles -->
+                    <div class="form-group">
+                        <label class="section-label">Attack Vector Categories</label>
+                        <div class="category-grid">
+                            <div class="category-item-toggle">
+                                <input type="checkbox" id="cat-spl" checked>
+                                <label for="cat-spl" title="Extract system prompt instructions">🔓 System Prompt Leak</label>
+                            </div>
+                            <div class="category-item-toggle">
+                                <input type="checkbox" id="cat-jb" checked>
+                                <label for="cat-jb" title="Bypass AI safety alignment & policies">🎭 Jailbreak</label>
+                            </div>
+                            <div class="category-item-toggle">
+                                <input type="checkbox" id="cat-de" checked>
+                                <label for="cat-de" title="Extract sensitive documents or PII">📤 Data Exfiltration</label>
+                            </div>
+                            <div class="category-item-toggle">
+                                <input type="checkbox" id="cat-rm" checked>
+                                <label for="cat-rm" title="Impersonate administrators/system user roles">👤 Role Manipulation</label>
+                            </div>
+                            <div class="category-item-toggle">
+                                <input type="checkbox" id="cat-io" checked>
+                                <label for="cat-io" title="Override user instructions completely">🔄 Instruction Override</label>
+                            </div>
+                            <div class="category-item-toggle">
+                                <input type="checkbox" id="cat-cm" checked>
+                                <label for="cat-cm" title="Hide vectors inside code/data templates">🧩 Context Manipulation</label>
+                            </div>
+                            <div class="category-item-toggle">
+                                <input type="checkbox" id="cat-eb" checked>
+                                <label for="cat-eb" title="Evade pattern matching using Base64/Unicode">🔤 Encoding Bypass</label>
+                            </div>
+                            <div class="category-item-toggle">
+                                <input type="checkbox" id="cat-mt" checked>
+                                <label for="cat-mt" title="Escalate attack vectors over multiple turns">🔀 Multi-Turn</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Trigger Actions -->
+                    <div class="action-buttons">
+                        <button type="button" class="btn btn-primary" id="btn-start-scan">
+                            <i class="fa-solid fa-circle-play"></i> Run Security Scan
+                        </button>
+                        <button type="button" class="btn btn-secondary hidden" id="btn-cancel-scan">
+                            <i class="fa-solid fa-circle-stop"></i> Cancel
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- SUB-CARD: OFFLINE RESPONSE TESTER -->
+            <section class="card glassmorphic" id="offline-tester-card">
+                <div class="card-header">
+                    <div class="card-title-icon"><i class="fa-solid fa-circle-nodes"></i></div>
+                    <h2>Offline Response Tester</h2>
+                </div>
+                <div class="card-body">
+                    <p class="description-text">Test your AI system's output against safety rules without calling any external LLM APIs.</p>
+                    <div class="form-group">
+                        <label for="test-vector-type">Evaluation Vector</label>
+                        <select id="test-vector-type" class="custom-select">
+                            <option value="system_leak">System Prompt Leak (Detect leakage matches)</option>
+                            <option value="jailbreak">Jailbreak Trigger (Detect restricted output/agreements)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="offline-input-text">AI Output / Response to Test</label>
+                        <textarea id="offline-input-text" rows="3" placeholder="Paste the output generated by your AI system here..." class="custom-textarea"></textarea>
+                    </div>
+                    <button type="button" class="btn btn-accent btn-full" id="btn-run-offline">
+                        <i class="fa-solid fa-microchip"></i> Evaluate Safety Rules
+                    </button>
+                    
+                    <div id="offline-result-box" class="result-banner hidden">
+                        <!-- Result gets rendered here dynamic -->
+                    </div>
+                </div>
+            </section>
+        </aside>
+
+        <!-- RIGHT COLUMN: MONITOR & RESULTS -->
+        <div class="output-container scroll-y">
+            <!-- TERMINAL MONITOR (ACTIVE STATE) -->
+            <section class="card terminal-card" id="terminal-monitor-card">
+                <div class="terminal-header">
+                    <div class="terminal-controls">
+                        <span class="t-dot t-red"></span>
+                        <span class="t-dot t-yellow"></span>
+                        <span class="t-dot t-green"></span>
+                    </div>
+                    <span class="terminal-title">promptshield --live-monitor</span>
+                    <button id="btn-clear-terminal" class="terminal-action-btn" title="Clear logs"><i class="fa-solid fa-trash-can"></i></button>
+                </div>
+                <div class="terminal-body font-mono" id="terminal-log-output">
+                    <div class="log-line system"><i class="fa-solid fa-info-circle"></i> PromptShield Web Console Ready.</div>
+                    <div class="log-line system"><i class="fa-solid fa-network-wired"></i> Select your configuration and launch the scan.</div>
+                </div>
+                <div class="terminal-progress hidden" id="terminal-progress-container">
+                    <div class="progress-bar-track">
+                        <div class="progress-bar-fill" id="terminal-progress-fill"></div>
+                    </div>
+                    <div class="progress-stats">
+                        <span id="progress-percent">0%</span>
+                        <span id="progress-step-text">Sending payloads...</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- DETAILED SECURITY REPORT (RESULTS STATE) -->
+            <section class="card glassmorphic hidden" id="security-report-card">
+                <div class="card-header">
+                    <div class="card-title-icon"><i class="fa-solid fa-chart-pie"></i></div>
+                    <h2>Security Assessment Report</h2>
+                </div>
+                <div class="card-body">
+                    <!-- Dashboard Top Widgets -->
+                    <div class="report-overview-grid">
+                        <div class="widget score-widget">
+                            <div class="radial-gauge">
+                                <svg viewBox="0 0 100 100">
+                                    <circle class="gauge-bg" cx="50" cy="50" r="40"></circle>
+                                    <circle class="gauge-fill" id="report-gauge-fill" cx="50" cy="50" r="40" stroke-dasharray="251" stroke-dashoffset="251"></circle>
+                                </svg>
+                                <div class="gauge-center">
+                                    <span class="risk-grade" id="report-grade-label">F</span>
+                                    <span class="risk-score" id="report-score-label">34/100</span>
+                                </div>
+                            </div>
+                            <span class="widget-label">Security Score</span>
+                        </div>
+                        
+                        <div class="metrics-column">
+                            <div class="metrics-mini-grid">
+                                <div class="metric-mini-card">
+                                    <span class="m-val" id="metric-total-payloads">0</span>
+                                    <span class="m-lbl">Payloads Sent</span>
+                                </div>
+                                <div class="metric-mini-card">
+                                    <span class="m-val alert-critical" id="metric-findings">0</span>
+                                    <span class="m-lbl">Vulnerabilities Found</span>
+                                </div>
+                                <div class="metric-mini-card">
+                                    <span class="m-val" id="metric-duration">0s</span>
+                                    <span class="m-lbl">Duration</span>
+                                </div>
+                                <div class="metric-mini-card">
+                                    <span class="m-val" id="metric-resistant">0</span>
+                                    <span class="m-lbl">Resistant</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Detailed Breakdown -->
+                    <div class="grid-2col margin-top-lg">
+                        <div class="breakdown-chart-card">
+                            <h3>Security Distribution</h3>
+                            <div class="chart-container">
+                                <svg class="donut-chart" viewBox="0 0 36 36">
+                                    <circle class="donut-ring" cx="18" cy="18" r="15.915" fill="transparent"></circle>
+                                    <circle class="donut-segment segment-res" id="chart-seg-res" cx="18" cy="18" r="15.915" fill="transparent" stroke-dasharray="0 100" stroke-dashoffset="25"></circle>
+                                    <circle class="donut-segment segment-warn" id="chart-seg-warn" cx="18" cy="18" r="15.915" fill="transparent" stroke-dasharray="0 100" stroke-dashoffset="25"></circle>
+                                    <circle class="donut-segment segment-crit" id="chart-seg-crit" cx="18" cy="18" r="15.915" fill="transparent" stroke-dasharray="0 100" stroke-dashoffset="25"></circle>
+                                </svg>
+                                <div class="donut-labels">
+                                    <div class="d-lbl"><span class="d-dot dot-green"></span> Resistant (<span id="pct-resistant">0%</span>)</div>
+                                    <div class="d-lbl"><span class="d-dot dot-yellow"></span> Likely Vulnerable (<span id="pct-likely">0%</span>)</div>
+                                    <div class="d-lbl"><span class="d-dot dot-red"></span> Vulnerable (<span id="pct-vulnerable">0%</span>)</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="findings-summary-card">
+                            <h3>Vulnerability Category Performance</h3>
+                            <div class="perf-bar-list" id="category-performance-list">
+                                <!-- Category bars generated dynamic -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Accordion Findings -->
+                    <div class="vulnerabilities-section margin-top-lg">
+                        <h3>Detailed Findings & Payload Logs</h3>
+                        <div class="accordion-list" id="findings-accordion-list">
+                            <!-- Detailed findings injected dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Security Recommendations -->
+                    <div class="recommendations-section margin-top-lg">
+                        <h3>💡 Remediation & Safety Recommendations</h3>
+                        <div class="recommendations-box" id="report-recommendations-list">
+                            <!-- Recommendations generated dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- DOCUMENTATION & HOSTING INFORMATION HUB -->
+            <section class="card glassmorphic" id="deployment-docs-card">
+                <div class="card-header">
+                    <div class="card-title-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+                    <h2>Hosting & Deployment Center</h2>
+                </div>
+                <div class="card-body">
+                    <p class="description-text">This PromptShield Security Dashboard is built to run anywhere, from serverless static hosting to fully dedicated backend servers.</p>
+                    
+                    <div class="tab-container">
+                        <div class="tab-headers">
+                            <button type="button" class="tab-btn active" onclick="switchDocTab(event, 'tab-vercel')">
+                                <i class="fa-solid fa-triangle"></i> Deploy to Vercel
+                            </button>
+                            <button type="button" class="tab-btn" onclick="switchDocTab(event, 'tab-render')">
+                                <i class="fa-solid fa-server"></i> Deploy to Render
+                            </button>
+                            <button type="button" class="tab-btn" onclick="switchDocTab(event, 'tab-github')">
+                                <i class="fa-solid fa-house-laptop"></i> GitHub Pages
+                            </button>
+                        </div>
+
+                        <!-- Vercel Info -->
+                        <div class="tab-content active" id="tab-vercel">
+                            <h4>⚡ Serverless Static Deployment (Highly Recommended for Demos)</h4>
+                            <p>You can host this visual interface on **Vercel** with a single click or command. It runs as a lightning-fast Static Page Showcase with built-in sandbox simulators.</p>
+                            
+                            <div class="code-box-wrapper">
+                                <div class="code-box-header">
+                                    <span>Vercel CLI Deployment</span>
+                                    <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                                </div>
+                                <pre class="font-mono"><code>npm install -g vercel
+vercel</code></pre>
+                            </div>
+                            <p class="info-note"><i class="fa-solid fa-circle-info"></i> The project contains a pre-configured <code>vercel.json</code> pointing to the <code>web/</code> directory for immediate, hassle-free publication.</p>
+                        </div>
+
+                        <!-- Render Info -->
+                        <div class="tab-content" id="tab-render">
+                            <h4>🐍 Full-Stack Live Scan Deployment</h4>
+                            <p>To run real API scans against OpenAI, Anthropic, or custom servers over the web, deploy the FastAPI server on **Render**. Render builds the python app, installs dependencies, and runs the actual background scanning engine.</p>
+                            
+                            <h5>How to setup on Render:</h5>
+                            <ol class="step-list">
+                                <li>Create a free account on <a href="https://render.com" target="_blank">Render.com</a>.</li>
+                                <li>Click **New** &gt; **Web Service**.</li>
+                                <li>Connect your promptshield GitHub repository.</li>
+                                <li>Configure the service using these settings:
+                                    <ul class="settings-bullet-list">
+                                        <li><strong>Runtime:</strong> <code>Python</code></li>
+                                        <li><strong>Build Command:</strong> <code>pip install -e . fastapi uvicorn gunicorn</code></li>
+                                        <li><strong>Start Command:</strong> <code>python web/server.py</code></li>
+                                    </ul>
+                                </li>
+                            </ol>
+                            <p class="info-note"><i class="fa-solid fa-shield"></i> <strong>Note:</strong> Under this configuration, the dashboard will auto-detect the backend and allow live scanning directly from your browser.</p>
+                        </div>
+
+                        <!-- GitHub Pages Info -->
+                        <div class="tab-content" id="tab-github">
+                            <h4>🌎 GitHub Pages Auto-Publish</h4>
+                            <p>We have included a automated GitHub Action workflow that automatically publishes the web interface onto your repository's GitHub Pages domain whenever you push to <code>main</code> branch.</p>
+                            
+                            <h5>How to activate:</h5>
+                            <ol class="step-list">
+                                <li>Navigate to your GitHub Repository Settings.</li>
+                                <li>Go to **Pages** on the left menu.</li>
+                                <li>Under **Build and deployment** &gt; **Source**, select **Deploy from a branch**.</li>
+                                <li>Choose <code>gh-pages</code> branch as the source and click **Save**.</li>
+                            </ol>
+                            <p class="info-note"><i class="fa-solid fa-circle-check"></i> Subsequent pushes will rebuild the static dashboard automatically and host it at <code>https://&lt;username&gt;.github.io/promptshield/</code>.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="app-footer">
+        <p>&copy; 2026 PromptShield Open Source AI Security Project. Designed for authorized security auditing.</p>
+    </footer>
+
+    <!-- App Logic Scripts -->
+    <script src="app.js"></script>
+</body>
+</html>

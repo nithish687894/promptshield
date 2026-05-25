@@ -223,6 +223,32 @@ config = TargetConfig(
 )
 ```
 
+## Web Auditing Dashboard
+
+PromptShield includes an elegant, responsive, dark-theme web dashboard allowing you to run, visualize, and configure security scans from a clean graphical interface.
+
+The web dashboard runs in a **Dual-Mode** architecture:
+1. **Static Mode (Showcase/Demo)**: Serves a fully functional browser SPA with sandbox simulators and a client-side **Offline Response Tester**. This can be hosted for **free** on **Vercel**, **Netlify**, or **GitHub Pages**.
+2. **Full-Stack Mode**: Spawns a lightweight Python **FastAPI** server that executes real scans against OpenAI, Anthropic, Ollama, and custom target APIs. This is ready for hosting on **Render** or **Railway**.
+
+### Run Locally
+
+1. Install uvicorn and fastapi:
+   ```bash
+   pip install fastapi uvicorn
+   ```
+2. Start the web server:
+   ```bash
+   python web/server.py
+   ```
+3. Open your browser and navigate to `http://localhost:8000`.
+
+### Deploy Web Hosting
+
+- **Vercel (Static)**: Simply link your repository to Vercel. A pre-configured `vercel.json` is ready in the root for instant hosting.
+- **Render (Full-Stack)**: Deploy your repository as a Render Web Service. The included `render.yaml` automatically sets up the Build & Start commands seamlessly.
+- **GitHub Pages**: An automated workflow in `.github/workflows/deploy.yml` auto-publishes updates to the `gh-pages` branch on push.
+
 ## CI/CD Integration
 
 ### GitHub Actions
@@ -291,7 +317,16 @@ promptshield/
 │   └── formatters.py      # CLI, JSON, HTML output formatters
 ├── tests/
 │   └── test_promptshield.py
-├── .github/workflows/ci.yml
+├── web/
+│   ├── index.html         # Web Dashboard UI structure
+│   ├── style.css          # Sleek glassmorphic dark-theme styles
+│   ├── app.js             # Simulated scan orchestrator & offline analyzer
+│   └── server.py          # FastAPI backend scanner service wrapper
+├── .github/workflows/
+│   ├── ci.yml             # Main CI Python tests run
+│   └── deploy.yml         # Auto-deploy static web UI to GitHub Pages
+├── vercel.json            # Vercel serverless publishing config
+├── render.yaml            # Render Blueprint spec for Python server
 ├── pyproject.toml
 ├── LICENSE
 └── README.md

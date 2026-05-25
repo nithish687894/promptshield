@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: promptshield-dashboard
+    env: python
+    buildCommand: "pip install -e . fastapi uvicorn gunicorn"
+    startCommand: "python web/server.py"
+    envVars:
+      - key: PORT
+        value: 10000
